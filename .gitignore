@@ -109,3 +109,6 @@ yarn.lock
 
 # macOS
 .DS_Store
+
+# Tests compiled by npm test (tsc -p test).
+dist-test/

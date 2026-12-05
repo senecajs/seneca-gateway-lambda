@@ -1,4 +1,7 @@
 
+import { describe, test } from 'node:test'
+import assert from 'node:assert/strict'
+
 import GatewayLambda from '../src/gateway-lambda'
 
 const Seneca = require('seneca')
@@ -48,7 +51,7 @@ describe('gateway-lambda', () => {
     }, { 'Foo-Bar': 'Zed' }), ctxmock)
     out.body = out.body.replace(/,"meta\$":\{"id":".*"\}/, '')
 
-    expect(out).toMatchObject({
+    assert.partialDeepStrictEqual(out, {
       "body": "{\"x\":2,\"y\":99}",
       "headers": {
         "Access-Control-Allow-Origin": "*",
@@ -62,7 +65,7 @@ describe('gateway-lambda', () => {
     out.body =
       out.body.replace(/"id":"[^"]+"/g, '\"id\":\"METAID\"')
 
-    expect(out).toMatchObject({
+    assert.partialDeepStrictEqual(out, {
       "body": "{\"meta$\":{\"id\":\"METAID\",\"error\":true},\"name\":\"Error\",\"id\":\"METAID\",\"code\":\"act_not_found\"}",
       "headers": {
         "Access-Control-Allow-Origin": "*",
@@ -90,7 +93,7 @@ describe('gateway-lambda', () => {
       })
       .act('sys:gateway,add:hook,hook:fixed', { action: { y: 99 } })
       .message('foo:1', async function(m: any) {
-        expect(m.gateway.headers['foo-bar']).toEqual('Zed')
+        assert.equal(m.gateway.headers['foo-bar'], 'Zed')
         return { x: m.x, y: m.y }
       })
 
@@ -107,7 +110,7 @@ describe('gateway-lambda', () => {
     let out = await handler(evmock({ foo: 1, x: 2 }, { 'Foo-Bar': 'Zed' }), ctxmock)
     out.body = out.body.replace(/,"meta\$":\{"id":".*"\}/, '')
 
-    expect(out).toMatchObject({
+    assert.partialDeepStrictEqual(out, {
       "body": "{\"x\":2,\"y\":99}",
       "headers": {
         "Access-Control-Allow-Origin": "foo",
@@ -187,7 +190,7 @@ describe('gateway-lambda', () => {
 
     let out = res.out
 
-    expect(out).toMatchObject({ ok: true, bar: 2, event: {} })
+    assert.partialDeepStrictEqual(out, { ok: true, bar: 2, event: {} })
   })
 
 
@@ -236,7 +239,7 @@ describe('gateway-lambda', () => {
     let out = await handler(event, ctxmock)
     out.body = out.body.replace(/,"meta\$":\{"id":".*"\}/, '')
 
-    expect(out).toMatchObject({
+    assert.partialDeepStrictEqual(out, {
       "body": "{\"x\":2,\"y\":\"1\"}",
       "statusCode": 200,
     })
@@ -275,24 +278,24 @@ describe('gateway-lambda', () => {
     let evmock = (body: any) => ({ body, headers: {} })
 
     let out = await handler(evmock({ login: 1 }), {})
-    expect(out.statusCode).toEqual(200)
+    assert.equal(out.statusCode, 200)
     let cookie = out.headers['set-cookie']
-    expect(cookie).toMatch(/^my-auth=tok1;/)
-    expect(cookie).toMatch(/Domain=example\.com/)
-    expect(cookie).toMatch(/Secure/)
-    expect(cookie).toMatch(/HttpOnly/)
-    expect(cookie).toMatch(/SameSite=Strict/)
-    expect(cookie).toMatch(/Path=\/(;|$)/)
-    expect(cookie).toMatch(/Max-Age=\d+/)
+    assert.match(cookie, /^my-auth=tok1;/)
+    assert.match(cookie, /Domain=example\.com/)
+    assert.match(cookie, /Secure/)
+    assert.match(cookie, /HttpOnly/)
+    assert.match(cookie, /SameSite=Strict/)
+    assert.match(cookie, /Path=\/(;|$)/)
+    assert.match(cookie, /Max-Age=\d+/)
 
     out = await handler(evmock({ login: 2 }), {})
     cookie = out.headers['set-cookie']
-    expect(cookie).toMatch(/^my-auth=tok2;/)
-    expect(cookie).toMatch(/Path=\/app/)
-    expect(cookie).toMatch(/Domain=example\.com/)
+    assert.match(cookie, /^my-auth=tok2;/)
+    assert.match(cookie, /Path=\/app/)
+    assert.match(cookie, /Domain=example\.com/)
 
     out = await handler(evmock({ logout: 1 }), {})
-    expect(out.headers['set-cookie']).toEqual(
+    assert.equal(out.headers['set-cookie'],
       'my-auth=NONE; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT')
   })
 
@@ -325,7 +328,7 @@ describe('gateway-lambda', () => {
 
     let res = await handler({ Records: [{ eventSource: 'aws:sqs', body: '{"a":1,"x":1}' }] })
 
-    expect(res.out).toMatchObject({ x: 2 })
+    assert.partialDeepStrictEqual(res.out, { x: 2 })
   })
 
 
